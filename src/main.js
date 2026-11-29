@@ -1,4 +1,4 @@
-import { createFaceSwap, KNOWN_SHA256 } from 'browser-inswapper';
+import { createFaceSwap, KNOWN_SHA256 } from '../vendor/browser-inswapper/src/index.ts';
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
