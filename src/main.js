@@ -19,6 +19,9 @@ let cameraStream = null;
 let swapEngine = null;
 let swappedTrack = null;
 let sessionStarting = false;
+let outputFpsCallback = null;
+let outputFpsFrames = 0;
+let outputFpsWindowStart = 0;
 
 const MODEL_BASE = 'https://huggingface.co/';
 const models = {
@@ -49,6 +52,34 @@ function setBusy(value) {
 function updateStartState() {
   startBtn.disabled = sessionStarting || !consent.checked || !referenceInput.files?.length;
 }
+function startOutputFpsMeter() {
+  stopOutputFpsMeter();
+  if (typeof resultVideo.requestVideoFrameCallback !== 'function') {
+    $('outputFpsStat').textContent = 'Unavailable';
+    return;
+  }
+  outputFpsFrames = 0;
+  outputFpsWindowStart = performance.now();
+  const onVideoFrame = (now) => {
+    outputFpsFrames++;
+    const elapsed = now - outputFpsWindowStart;
+    if (elapsed >= 1000) {
+      $('outputFpsStat').textContent = (outputFpsFrames * 1000 / elapsed).toFixed(1);
+      outputFpsFrames = 0;
+      outputFpsWindowStart = now;
+    }
+    outputFpsCallback = resultVideo.requestVideoFrameCallback(onVideoFrame);
+  };
+  outputFpsCallback = resultVideo.requestVideoFrameCallback(onVideoFrame);
+}
+function stopOutputFpsMeter() {
+  if (outputFpsCallback !== null && typeof resultVideo.cancelVideoFrameCallback === 'function') {
+    resultVideo.cancelVideoFrameCallback(outputFpsCallback);
+  }
+  outputFpsCallback = null;
+  outputFpsFrames = 0;
+}
+
 consent.addEventListener('change', updateStartState);
 referenceInput.addEventListener('change', () => {
   const file = referenceInput.files?.[0];
@@ -100,8 +131,10 @@ async function startSession() {
       onProgress,
       onStats: (stats) => {
         $('backendStat').textContent = String(stats.backend).toUpperCase();
-        $('fpsStat').textContent = Number(stats.fps).toFixed(1);
-        $('inferStat').textContent = Math.round(stats.inferMs) + ' ms';
+        $('engineFpsStat').textContent = Number(stats.fps).toFixed(1);
+        $('swapFpsStat').textContent = Number(stats.swapFps).toFixed(2);
+        $('modelStat').textContent = Math.round(stats.modelMs) + ' ms';
+        $('pipelineStat').textContent = Math.round(stats.inferMs) + ' ms';
         $('latencyStat').textContent = Number.isFinite(Number(stats.latencyMs)) ? Math.round(Number(stats.latencyMs)) + ' ms' : 'Unavailable';
         liveBadge.textContent = 'Live · ' + String(stats.backend).toUpperCase();
         liveBadge.classList.add('active');
@@ -118,6 +151,7 @@ async function startSession() {
     swappedTrack = swapEngine.process(cameraStream.getVideoTracks()[0]);
     resultVideo.srcObject = new MediaStream([swappedTrack]);
     await resultVideo.play();
+    startOutputFpsMeter();
     emptyState.hidden = true;
     liveBadge.textContent = 'Live · ' + String(swapEngine.backend).toUpperCase();
     liveBadge.classList.add('active');
@@ -136,6 +170,7 @@ async function startSession() {
 }
 
 async function stopSession(showMessage = true) {
+  stopOutputFpsMeter();
   try { swappedTrack?.stop(); } catch {}
   swappedTrack = null;
   try { swapEngine?.dispose(); } catch {}
@@ -150,8 +185,11 @@ async function stopSession(showMessage = true) {
   liveBadge.textContent = 'Not running';
   liveBadge.classList.remove('active');
   $('backendStat').textContent = '—';
-  $('fpsStat').textContent = '—';
-  $('inferStat').textContent = '—';
+  $('outputFpsStat').textContent = '—';
+  $('engineFpsStat').textContent = '—';
+  $('swapFpsStat').textContent = '—';
+  $('modelStat').textContent = '—';
+  $('pipelineStat').textContent = '—';
   $('latencyStat').textContent = '—';
   stopBtn.disabled = true;
   if (showMessage) say('Session stopped. Camera and processing tracks have been released.');
@@ -160,6 +198,7 @@ async function stopSession(showMessage = true) {
 startBtn.addEventListener('click', startSession);
 stopBtn.addEventListener('click', () => stopSession());
 window.addEventListener('beforeunload', () => {
+  stopOutputFpsMeter();
   try { swappedTrack?.stop(); } catch {}
   try { swapEngine?.dispose(); } catch {}
   cameraStream?.getTracks().forEach((track) => track.stop());
