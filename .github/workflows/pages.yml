@@ -1,4 +1,5 @@
 name: Deploy browser prototype to GitHub Pages
+# Re-run deployment after enabling GitHub Pages in repository settings.
 
 on:
   push:
