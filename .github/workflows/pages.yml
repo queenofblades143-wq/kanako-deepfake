@@ -25,7 +25,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Fetch pinned browser-inswapper source
+        run: |
+          git clone https://github.com/robert-schmidt/browser-inswapper.git vendor/browser-inswapper
+          cd vendor/browser-inswapper
+          git checkout 25ea3b1d7d93e2fe1629bd1580d3c22496f840ac
+      - name: Install app dependencies
         run: npm install --no-audit --no-fund
       - name: Build browser app
         run: npm run build
