@@ -24,20 +24,37 @@ await patch('index.ts', [[
 
 await patch('worker.ts', [
   [
-    'const timings: number[] = [];\\nlet frames = 0, lastStats = 0;',
-    'const timings: number[] = []; // full face-swap pipeline, including CPU preparation/compositing\\nconst modelTimings: number[] = []; // ONNX model execution only\\nlet frames = 0, swaps = 0, lastStats = 0;'
+    'const timings: number[] = [];',
+    `const timings: number[] = []; // full face-swap pipeline, including CPU preparation/compositing
+const modelTimings: number[] = []; // ONNX model execution only
+let frames = 0, swaps = 0, lastStats = 0;`
   ],
   [
     '  const o = await exclusive(() => swapper!.run(toFloats(original, 0, 255), latent));',
-    '  const input = toFloats(original, 0, 255);\\n  const o = await exclusive(async () => {\\n    const modelStart = performance.now();\\n    const result = await swapper!.run(input, latent);\\n    modelTimings.push(performance.now() - modelStart);\\n    if (modelTimings.length > 30) modelTimings.shift();\\n    return result;\\n  });'
+    `  const input = toFloats(original, 0, 255);
+  const o = await exclusive(async () => {
+    const modelStart = performance.now();
+    const result = await swapper!.run(input, latent);
+    modelTimings.push(performance.now() - modelStart);
+    if (modelTimings.length > 30) modelTimings.shift();
+    return result;
+  });`
   ],
   [
-    "  const { image, uv } = await swapAt(liveRegion, local, latent, 'live', mask && { mask, w, h, ride });\\n  faceCtx.putImageData(image, 0, 0);",
-    "  const { image, uv } = await swapAt(liveRegion, local, latent, 'live', mask && { mask, w, h, ride });\\n  swaps++; // count only a completed face replacement, not every camera frame\\n  faceCtx.putImageData(image, 0, 0);"
+    "  const { image, uv } = await swapAt(liveRegion, local, latent, 'live', mask && { mask, w, h, ride });",
+    "  const { image, uv } = await swapAt(liveRegion, local, latent, 'live', mask && { mask, w, h, ride });\n  swaps++; // count only a completed face replacement, not every camera frame"
   ],
   [
-    "  frames++;\\n  const now = performance.now();\\n  if (now - lastStats > 1000) {\\n    post({ type: 'stats', fps: (frames * 1000) / (now - lastStats || 1), inferMs: timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 0, backend, maskAgeMs: maskFrames ? Math.round(maskAge / maskFrames) : null });\\n    frames = 0; lastStats = now; maskAge = 0; maskFrames = 0;\\n  }",
-    "  frames++;\\n  const now = performance.now();\\n  if (!lastStats) lastStats = now;\\n  if (now - lastStats > 1000) {\\n    const elapsed = now - lastStats;\\n    post({ type: 'stats', fps: (frames * 1000) / elapsed, swapFps: (swaps * 1000) / elapsed, inferMs: timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 0, modelMs: modelTimings.length ? modelTimings.reduce((a, b) => a + b, 0) / modelTimings.length : 0, backend, maskAgeMs: maskFrames ? Math.round(maskAge / maskFrames) : null });\\n    frames = 0; swaps = 0; lastStats = now; maskAge = 0; maskFrames = 0;\\n  }"
+    '  if (now - lastStats > 1000) {',
+    '  if (!lastStats) lastStats = now;\n  if (now - lastStats > 1000) {'
+  ],
+  [
+    "    post({ type: 'stats', fps: (frames * 1000) / (now - lastStats || 1), inferMs: timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 0, backend, maskAgeMs: maskFrames ? Math.round(maskAge / maskFrames) : null });",
+    "    const elapsed = now - lastStats;\n    post({ type: 'stats', fps: (frames * 1000) / elapsed, swapFps: (swaps * 1000) / elapsed, inferMs: timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 0, modelMs: modelTimings.length ? modelTimings.reduce((a, b) => a + b, 0) / modelTimings.length : 0, backend, maskAgeMs: maskFrames ? Math.round(maskAge / maskFrames) : null });"
+  ],
+  [
+    '    frames = 0; lastStats = now; maskAge = 0; maskFrames = 0;',
+    '    frames = 0; swaps = 0; lastStats = now; maskAge = 0; maskFrames = 0;'
   ]
 ]);
 
