@@ -12,7 +12,7 @@
     "browser-inswapper": "0.1.0"
   },
   "devDependencies": {
-    "vite": "^6.4.1"
+    "vite": "^6.4.6"
   },
   "engines": {
     "node": ">=22.6"
