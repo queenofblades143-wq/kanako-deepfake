@@ -33,6 +33,8 @@ jobs:
           git clone https://github.com/robert-schmidt/browser-inswapper.git vendor/browser-inswapper
           cd vendor/browser-inswapper
           git checkout 25ea3b1d7d93e2fe1629bd1580d3c22496f840ac
+      - name: Add accurate engine performance counters
+        run: node scripts/patch-engine-diagnostics.mjs
       - name: Install app dependencies
         run: npm install --no-audit --no-fund
       - name: Build browser app
