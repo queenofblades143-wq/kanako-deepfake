@@ -97,7 +97,7 @@ async function startSession() {
         $('backendStat').textContent = String(stats.backend).toUpperCase();
         $('fpsStat').textContent = Number(stats.fps).toFixed(1);
         $('inferStat').textContent = Math.round(stats.inferMs) + ' ms';
-        $('latencyStat').textContent = Math.round(stats.latencyMs) + ' ms';
+        $('latencyStat').textContent = 'Not reported';
         liveBadge.textContent = 'Live · ' + String(stats.backend).toUpperCase();
         liveBadge.classList.add('active');
       },
