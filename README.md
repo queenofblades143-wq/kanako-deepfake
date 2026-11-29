@@ -23,10 +23,17 @@ The initial project concept also supports original AI-generated avatars. A real 
 - **Repository scaffold:** present.
 - **Browser-first evaluation:** in progress on the `browser-face-swap-engine` branch.
 - **Face tracking:** the user reports that the earlier browser tracking test worked.
-- **Actual face replacement inside this repository:** not yet integrated or verified.
+- **Browser face-swap interface:** added on `browser-face-swap-engine` with the `browser-inswapper` engine wired to a live result video element.
+- **Actual face replacement on the user's computer:** not yet verified; browser build/deployment and camera test are still required.
 - **Windows installation:** intentionally deferred.
 
 Do not describe the project as a working face-swap application until the transformed live output has been tested end-to-end.
+
+## Browser prototype
+
+The branch now contains a Vite browser app (`index.html`, `src/main.js`, `src/style.css`) that requests camera permission, checks an explicitly authorized reference photo, initializes the in-browser swap engine, and sends the returned transformed `MediaStreamTrack` to the **Face Swap Result** video element. It displays backend, fresh-swap FPS, inference time, and latency. The Stop button releases the camera and engine. No server-side video upload is implemented.
+
+The app has not yet passed a production build or a live browser test on the user's Windows 11 machine. Do not claim it is working until those checks pass. The Vercel preview is not configured yet.
 
 ## Browser engine evaluation
 
