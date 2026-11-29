@@ -30,6 +30,10 @@ const modelTimings: number[] = []; // ONNX model execution only
 let frames = 0, swaps = 0, lastStats = 0;`
   ],
   [
+    'let frames = 0, lastStats = 0;',
+    ''
+  ],
+  [
     '  const o = await exclusive(() => swapper!.run(toFloats(original, 0, 255), latent));',
     `  const input = toFloats(original, 0, 255);
   const o = await exclusive(async () => {
