@@ -91,6 +91,7 @@ async function startSession() {
     swapEngine = await createFaceSwap({
       models,
       backend: 'auto',
+      tracking: 'CPU',
       occlusion: false,
       onProgress,
       onStats: (stats) => {
